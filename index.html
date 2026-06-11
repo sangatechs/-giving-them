@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>How Referral and Agent Programs Work in Pakistani Gaming Apps</title>
+    <meta name="description" content="H555 Game referral and agent systems reward users who invite friends with commission or bonus amounts, turning social sharing into an additional earning opportunity.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ─── NETWORK TREE / REFERRAL BRANCHES LAYOUT ─── */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #061810;
+            color: #1a1a1a;
+            min-height: 100vh;
+        }
+
+        /* ─── TREE HEADER ─── */
+        .tree-header {
+            background: linear-gradient(160deg, #061810 0%, #0d2a18 55%, #061810 100%);
+            padding: 50px 70px 46px;
+            display: flex;
+            align-items: center;
+            gap: 52px;
+            border-bottom: 4px solid #00e676;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tree-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(0,230,118,0.08) 0%, transparent 55%);
+            pointer-events: none;
+        }
+
+        /* Network tree visual */
+        .tree-visual {
+            flex-shrink: 0;
+            width: 200px;
+            height: 190px;
+            position: relative;
+        }
+
+        /* Root node */
+        .tree-node {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .tn-root   { width: 44px; height: 44px; background: linear-gradient(135deg, #00c853, #00e676); top: 0px; left: 78px; box-shadow: 0 0 14px rgba(0,200,83,0.6); }
+        .tn-l1a    { width: 36px; height: 36px; background: linear-gradient(135deg, #1b5e20, #2e7d32); top: 66px; left: 20px; box-shadow: 0 0 8px rgba(0,200,83,0.4); }
+        .tn-l1b    { width: 36px; height: 36px; background: linear-gradient(135deg, #1b5e20, #2e7d32); top: 66px; left: 144px; box-shadow: 0 0 8px rgba(0,200,83,0.4); }
+        .tn-l2a    { width: 28px; height: 28px; background: linear-gradient(135deg, #33691e, #558b2f); top: 134px; left: 4px; }
+        .tn-l2b    { width: 28px; height: 28px; background: linear-gradient(135deg, #33691e, #558b2f); top: 134px; left: 46px; }
+        .tn-l2c    { width: 28px; height: 28px; background: linear-gradient(135deg, #33691e, #558b2f); top: 134px; left: 128px; }
+        .tn-l2d    { width: 28px; height: 28px; background: linear-gradient(135deg, #33691e, #558b2f); top: 134px; left: 168px; }
+
+        /* Connection lines */
+        .tree-line {
+            position: absolute;
+            background: rgba(0,200,83,0.4);
+            transform-origin: top left;
+        }
+
+        /* Root to L1a */
+        .tl-1a { top: 44px; left: 100px; width: 2px; height: 24px; transform: rotate(-50deg) translateX(-30px); }
+        /* Root to L1b */
+        .tl-1b { top: 44px; left: 100px; width: 2px; height: 24px; transform: rotate(50deg) translateX(30px); }
+
+        /* Simpler approach: use SVG-like positioning */
+        svg.tree-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: visible;
+        }
+
+        svg.tree-svg line {
+            stroke: rgba(0,200,83,0.5);
+            stroke-width: 2;
+            stroke-dasharray: 4,3;
+        }
+
+        .tn-icon { font-size: 1em; }
+        .tn-label {
+            position: absolute;
+            font-size: 0.32em;
+            color: rgba(0,230,118,0.7);
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .tn-root .tn-label   { bottom: -16px; left: 50%; transform: translateX(-50%); }
+        .tn-l1a .tn-label    { bottom: -14px; left: 50%; transform: translateX(-50%); }
+        .tn-l1b .tn-label    { bottom: -14px; left: 50%; transform: translateX(-50%); }
+
+        .th-text { flex: 1; }
+
+        .tht-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(0,230,118,0.12);
+            color: #69f0ae;
+            font-size: 0.68em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(0,230,118,0.3);
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 2em;
+            color: #fff;
+            max-width: 700px;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        .th-lead {
+            font-size: 1.02em;
+            color: #60a880;
+            max-width: 640px;
+            line-height: 1.84;
+        }
+
+        a { color: #69f0ae; font-weight: 700; text-decoration: none; border-bottom: 1px solid #69f0ae; }
+        a:hover { color: #b9f6ca; }
+
+        /* ─── CONTENT ─── */
+        .content-wrap {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 44px 70px 70px;
+            background: #f5faf5;
+        }
+
+        /* ─── BRANCH CARDS (extending off a central spine) ─── */
+        .branch-system {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            margin-bottom: 22px;
+        }
+
+        /* Central spine */
+        .branch-spine {
+            width: 4px;
+            background: linear-gradient(to bottom, #00c853, #1b5e20);
+            border-radius: 2px;
+            flex-shrink: 0;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .branch-spine::before {
+            content: '↓';
+            position: absolute;
+            bottom: -20px;
+            left: -6px;
+            color: #00c853;
+            font-size: 0.9em;
+        }
+
+        .branches-col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+        .branch-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #c8e6c9;
+            position: relative;
+        }
+
+        /* Horizontal branch connector to spine */
+        .branch-card::before {
+            content: '';
+            position: absolute;
+            left: -24px; top: 50%;
+            transform: translateY(-50%);
+            width: 20px; height: 2px;
+            background: rgba(0,200,83,0.5);
+        }
+
+        /* Node dot on connector */
+        .branch-card::after {
+            content: '';
+            position: absolute;
+            left: -28px; top: 50%;
+            transform: translateY(-50%);
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #00c853;
+            box-shadow: 0 0 6px rgba(0,200,83,0.6);
+        }
+
+        .bc-header {
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e8f5e9;
+            border-bottom: 2px solid #a5d6a7;
+        }
+
+        .bch-left { display: flex; align-items: center; gap: 8px; }
+        .bch-icon { font-size: 1em; }
+        .bch-label { font-size: 0.65em; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #1b5e20; }
+        .bch-badge { font-size: 0.68em; padding: 2px 8px; border-radius: 8px; font-weight: 700; background: #c8e6c9; color: #1b5e20; }
+
+        .bc-body { padding: 14px 16px; }
+        .bc-body h2 { font-size: 0.95em; color: #1a1a1a; margin-bottom: 6px; font-weight: 700; }
+        .bc-body p  { font-size: 0.88em; line-height: 1.78; color: #333; }
+
+        /* ─── FULL ARTICLE CARDS ─── */
+        .article-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border: 1px solid #c8e6c9;
+            margin-bottom: 22px;
+        }
+
+        .ac-header {
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e8f5e9;
+            background: #e8f5e9;
+        }
+
+        .ach-left { display: flex; align-items: center; gap: 10px; }
+        .ach-icon { font-size: 1.1em; }
+        .ach-label { font-size: 0.65em; letter-spacing: 2px; text-transform: uppercase; color: #546e7a; }
+        .ach-badge { font-size: 0.7em; padding: 3px 10px; border-radius: 10px; font-weight: 700; background: #a5d6a7; color: #1b5e20; }
+
+        .ac-body { padding: 20px 22px 18px; }
+        .ac-body h2 { font-size: 1.1em; color: #1a1a1a; margin-bottom: 10px; font-weight: 700; }
+        .ac-body h3 { font-size: 0.8em; color: #2e7d32; margin: 12px 0 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .ac-body p  { font-size: 0.92em; line-height: 1.82; color: #333; margin-bottom: 8px; }
+        .ac-body p:last-child { margin-bottom: 0; }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+        ul { list-style: none; margin: 6px 0; }
+        li { padding: 5px 0 5px 18px; position: relative; font-size: 0.9em; color: #333; border-bottom: 1px solid #f1f8f1; }
+        li:last-child { border-bottom: none; }
+        li::before { content: '→'; position: absolute; left: 0; font-size: 0.7em; top: 7px; color: #2e7d32; font-weight: 700; }
+
+        footer { text-align: center; padding: 22px; color: #60a880; font-size: 0.82em; border-top: 3px solid #0d2a18; background: #061810; }
+
+        @media (max-width: 768px) {
+            .tree-header, .content-wrap { padding-left: 24px; padding-right: 24px; }
+            .tree-header { flex-direction: column; align-items: flex-start; }
+            h1 { font-size: 1.6em; }
+            .branch-spine { display: none; }
+            .branch-card::before, .branch-card::after { display: none; }
+            .two-col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tree-header">
+        <div class="tree-visual">
+            <!-- SVG connecting lines -->
+            <svg class="tree-svg">
+                <!-- Root to L1a -->
+                <line x1="100" y1="44" x2="38" y2="66"/>
+                <!-- Root to L1b -->
+                <line x1="100" y1="44" x2="162" y2="66"/>
+                <!-- L1a to L2a -->
+                <line x1="38" y1="102" x2="18" y2="134"/>
+                <!-- L1a to L2b -->
+                <line x1="38" y1="102" x2="60" y2="134"/>
+                <!-- L1b to L2c -->
+                <line x1="162" y1="102" x2="142" y2="134"/>
+                <!-- L1b to L2d -->
+                <line x1="162" y1="102" x2="182" y2="134"/>
+            </svg>
+            <!-- Nodes -->
+            <div class="tree-node tn-root">
+                <span class="tn-icon">👤</span>
+                <span class="tn-label">YOU</span>
+            </div>
+            <div class="tree-node tn-l1a">
+                <span class="tn-icon">👤</span>
+                <span class="tn-label">Ref 1</span>
+            </div>
+            <div class="tree-node tn-l1b">
+                <span class="tn-icon">👤</span>
+                <span class="tn-label">Ref 2</span>
+            </div>
+            <div class="tree-node tn-l2a"><span class="tn-icon" style="font-size:0.7em;">👤</span></div>
+            <div class="tree-node tn-l2b"><span class="tn-icon" style="font-size:0.7em;">👤</span></div>
+            <div class="tree-node tn-l2c"><span class="tn-icon" style="font-size:0.7em;">👤</span></div>
+            <div class="tree-node tn-l2d"><span class="tn-icon" style="font-size:0.7em;">👤</span></div>
+        </div>
+        <div class="th-text">
+            <div class="tht-badge">🌐 Referral Guide · Agent Programs in Pakistan</div>
+            <h1>How Referral and Agent Programs Work in Pakistani Gaming Apps</h1>
+            <p class="th-lead">Within <a href="http://hh555.com.pk">H555 Game</a>, referral and agent-style systems reward users who invite friends, giving them commission or bonus amounts whenever their invited players deposit or play, turning social sharing into an additional earning opportunity.</p>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+
+        <!-- Branch system -->
+        <div class="branch-system">
+            <div class="branch-spine"></div>
+            <div class="branches-col">
+                <div class="branch-card">
+                    <div class="bc-header">
+                        <div class="bch-left">
+                            <span class="bch-icon">🔗</span>
+                            <span class="bch-label">Branch 1 · Your Referral Link</span>
+                        </div>
+                        <span class="bch-badge">Start Here</span>
+                    </div>
+                    <div class="bc-body">
+                        <h2>Getting Your Personal Referral Link</h2>
+                        <p>Every H555 Game registered user has access to a personal referral link in their account dashboard. This link is unique to your user ID and tracks everyone who registers using it. Share this link via WhatsApp, SMS, or social media to invite friends and family to the platform.</p>
+                    </div>
+                </div>
+                <div class="branch-card">
+                    <div class="bc-header">
+                        <div class="bch-left">
+                            <span class="bch-icon">👥</span>
+                            <span class="bch-label">Branch 2 · Friends Register Through Your Link</span>
+                        </div>
+                        <span class="bch-badge">Level 1 Referrals</span>
+                    </div>
+                    <div class="bc-body">
+                        <h2>When a Friend Registers Using Your Link</h2>
+                        <p>When someone registers using your referral link, they are added to your referral network as a direct referral. Most platforms count the registration as complete only when the referred user also makes their first deposit — simply signing up without depositing may not trigger the referral commission.</p>
+                    </div>
+                </div>
+                <div class="branch-card">
+                    <div class="bc-header">
+                        <div class="bch-left">
+                            <span class="bch-icon">💰</span>
+                            <span class="bch-label">Branch 3 · Commission When They Deposit or Play</span>
+                        </div>
+                        <span class="bch-badge">Earning Starts</span>
+                    </div>
+                    <div class="bc-body">
+                        <h2>How Commission is Generated</h2>
+                        <p>Commission structures vary by platform. Common models include: a percentage of every deposit your referral makes (deposit commission), a percentage of net losses your referral generates (revenue share), or a fixed bonus per active referral per month. Read the specific commission model for H555 Game's referral program before inviting anyone to understand exactly what you'll earn and when.</p>
+                    </div>
+                </div>
+                <div class="branch-card">
+                    <div class="bc-header">
+                        <div class="bch-left">
+                            <span class="bch-icon">📊</span>
+                            <span class="bch-label">Branch 4 · Agent Tier Upgrades</span>
+                        </div>
+                        <span class="bch-badge">Multi-Level</span>
+                    </div>
+                    <div class="bc-body">
+                        <h2>Agent Tiers and Multi-Level Referrals</h2>
+                        <p>Some Pakistani gaming platforms including H555 Game operate multi-level agent systems where you earn not only from players you directly referred but also from players those referrals invite. This second-level commission is typically smaller than direct referral earnings but can accumulate meaningfully if your direct referrals are active in inviting their own networks.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="article-card">
+            <div class="ac-header">
+                <div class="ach-left">
+                    <span class="ach-icon">⚠️</span>
+                    <span class="ach-label">Honest Assessment · What Referral Programs Can and Cannot Do</span>
+                </div>
+                <span class="ach-badge">Realistic View</span>
+            </div>
+            <div class="ac-body">
+                <h2>Understanding Referral Programs Realistically</h2>
+                <div class="two-col">
+                    <div>
+                        <p>Referral programs work best as a supplementary earning mechanism for players who are already active on a platform and naturally recommend it to people in their social circle. They don't work as a primary income strategy — the commission rates are small enough that large referral volumes would be needed to produce meaningful earnings, and creating that volume typically requires significant time and effort that most casual users aren't interested in investing.</p>
+                        <h3>What Commissions Actually Look Like</h3>
+                        <p>A typical referral commission might be 1–5% of referred players' deposits, or a small fixed amount per active referral per month. If you refer five friends who each deposit PKR 500, your commission on the deposits might be PKR 25–125 in total — useful as a bonus addition to your experience, but not a significant income stream on its own. Understanding the actual numbers before committing time to building a referral network prevents disappointment.</p>
+                    </div>
+                    <div>
+                        <h3>What to Check Before Promoting a Referral Program</h3>
+                        <p>Before actively promoting any referral or agent program to friends and family, verify: the exact commission rate and structure, when commissions are paid and minimum payout thresholds, whether there are requirements on how many active referrals you need before earning begins, and what happens if a referred player withdraws all their funds and stops playing.</p>
+                        <ul>
+                            <li>Only invite people who genuinely want to try gaming — never pressure</li>
+                            <li>Read the full referral terms including commission rate and payout threshold</li>
+                            <li>Explain what the platform is honestly to people you invite</li>
+                            <li>Treat referral earnings as a bonus, not primary income</li>
+                            <li>Check if your commission is affected by your referrals' withdrawal activity</li>
+                        </ul>
+                        <h3>Responsible Referral Practice</h3>
+                        <p>Only refer people who are genuinely interested in gaming as entertainment and who understand it involves real money and real risk. Never recommend gaming platforms to people experiencing financial difficulty, to minors, or to anyone who has mentioned concerns about gambling habits. The ethical standard for referral programs is the same as any honest recommendation — only share what you'd genuinely recommend based on your own experience.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 H555 Game Guide. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const cl = document.createElement('link'); cl.rel = 'canonical'; cl.href = window.location.href; document.head.appendChild(cl);
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Article","headline":"How Referral and Agent Programs Work in Pakistani Gaming Apps","description":"H555 Game referral and agent systems reward users who invite friends with commission or bonus amounts, turning social sharing into an additional earning opportunity.","author":{"@type":"Organization","name":"H555 Game"},"publisher":{"@type":"Organization","name":"hh555.com.pk","logo":{"@type":"ImageObject","url":"http://hh555.com.pk/logo.png"}},"datePublished":"2026-06-12","dateModified":"2026-06-12"}
+    </script>
+</body>
+</html>
